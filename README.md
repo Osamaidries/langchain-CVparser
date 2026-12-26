@@ -1,54 +1,56 @@
 # LangChain CV Parser
 
-A Kaggle notebook that extracts profile information from a CV PDF and returns it as structured JSON using Hugging Face Transformers and LangChain’s output parser.
+A Kaggle project that extracts structured profile information from a CV PDF and returns it as a Python dictionary (JSON-compatible).
 
-## What it extracts
+## What it does
 
-- `full_name`
-- `email`
-- `education`: degree, institution, and year
-- `skills`: a list of skills
-- `experience`: role, company, and years
+1. Loads CV text from a PDF using LangChain's `PyPDFLoader`.
+2. Sends the text to the `mistralai/Mistral-7B-Instruct-v0.2` model.
+3. Uses a LangChain `PromptTemplate` and `StructuredOutputParser` to request fields such as name, email, education, skills, and experience.
+4. Serves the parser through a FastAPI endpoint.
+5. Provides a Streamlit interface for uploading a PDF and viewing the parsed profile.
 
-## How it works
+## Tools used
 
-1. Load the CV PDF with LangChain’s `PyPDFLoader`.
-2. Load the `mistralai/Mistral-7B-Instruct-v0.2` model and tokenizer from Hugging Face.
-3. Create a prompt with `PromptTemplate` and the parser’s format instructions.
-4. Generate a response from the model.
-5. Use `StructuredOutputParser` to parse the JSON response into a Python dictionary.
+- Python
+- Kaggle Notebooks
+- Hugging Face Transformers
+- LangChain
+- FastAPI
+- Streamlit
+- Ngrok
 
-## Run in Kaggle
+## Running the project
 
-1. Create a Kaggle notebook and attach your CV PDF as an input dataset.
-2. Set the notebook accelerator to **GPU**.
-3. Install the required packages using the notebook’s install cell.
-4. Set `pdf_path` to the location of your PDF under `/kaggle/input`.
-5. Run the notebook cells in order.
+1. Open the notebook in Kaggle and attach the CV PDF dataset.
+2. Enable a GPU accelerator if available.
+3. Run the notebook cells in order to install packages, load the model, define the parser, and start the API and Streamlit app.
+4. Open the Ngrok URL printed by the notebook.
+5. Enter the API key configured in the notebook, upload a CV PDF, and select **Extract profile**.
 
-The model weights are downloaded from Hugging Face when the model is first loaded. Model access may require signing in to Hugging Face.
+The Kaggle session must remain active while using the app. The Ngrok URL may change when a new tunnel starts.
 
-## Example output
+## Output format
 
-The example below uses fictional data:
+The parser returns a dictionary with this general structure:
 
 ```json
 {
-  "full_name": "Jordan Lee",
-  "email": "jordan.lee@example.com",
+  "full_name": "Candidate name",
+  "email": "candidate@example.com",
   "education": [
     {
-      "degree": "B.Sc. Computer Science",
-      "institution": "Example University",
-      "year": 2024
+      "degree": "Degree",
+      "institution": "Institution",
+      "year": "Year"
     }
   ],
-  "skills": ["Python", "Machine Learning"],
+  "skills": ["Skill 1", "Skill 2"],
   "experience": [
     {
-      "role": "Data Analyst",
-      "company": "Example Company",
-      "years": "2022–2024"
+      "role": "Job title",
+      "company": "Company",
+      "years": "Dates"
     }
   ]
 }
